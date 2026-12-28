@@ -28,6 +28,14 @@ npm start
 
 O servidor entrega o cliente compilado em http://localhost:3000. Variáveis de ambiente estão em [.env.example](.env.example). Para PostgreSQL, defina `DATABASE_URL` no ambiente antes de iniciar. O arquivo `.env` não é carregado automaticamente. Em exposição pública, use HTTPS por meio de um proxy reverso.
 
+### Jogar pela internet (Render + Neon, planos grátis)
+
+1. Em https://neon.tech, crie um projeto na região **AWS US East (N. Virginia)** e copie a *connection string*.
+2. Em https://render.com, escolha **New → Blueprint** e selecione este repositório. A configuração está em [render.yaml](render.yaml).
+3. Quando o Render pedir `DATABASE_URL`, cole a connection string. Ela contém a senha do banco: não a coloque no repositório.
+
+O endereço do jogo aparece no painel do Render. Depois de 15 minutos sem uso o servidor dorme, e o primeiro acesso leva cerca de 1 minuto. Cada envio para o branch `main` atualiza o jogo.
+
 ### Testes
 
 ```powershell

@@ -1,0 +1,17 @@
+# Hospedagem no Render (Blueprint). O banco PostgreSQL fica no Neon.
+services:
+  - type: web
+    name: vigilia-das-cinzas
+    runtime: node
+    plan: free
+    region: virginia
+    # --include=dev: o Vite é necessário para compilar o cliente.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      # Segredo: informado no painel do Render, nunca no repositório.
+      - key: DATABASE_URL
+        sync: false
