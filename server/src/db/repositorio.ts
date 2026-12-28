@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { CLASSES, ZONAS, chaveDeNome, type IdClasse, type Personagem } from '@jogo/shared';
-import type { Banco } from './banco';
+import { CLASSES, ZONAS, chaveDeNome, progressoVazio, type IdClasse, type Personagem } from '@jogo/shared';
+import type { Progresso } from '../jogo/mundo';
+import type { AnuncioSalvo, Carta, Lancamento } from '../jogo/leilao';
+import type { Banco, Comando } from './banco';
 
 export interface Conta {
   id: string;
@@ -17,6 +19,7 @@ function paraPersonagem(l: any): Personagem {
     nivel: Number(l.nivel),
     xp: Number(l.xp),
     ouro: Number(l.ouro),
+    vida: l.vida === null ? null : Number(l.vida),
     atributos: {
       forca: Number(l.forca),
       destreza: Number(l.destreza),
@@ -28,6 +31,8 @@ function paraPersonagem(l: any): Personagem {
     zona: l.zona,
     x: Number(l.x),
     y: Number(l.y),
+    ...progressoVazio(),
+    ...(l.dados ? JSON.parse(l.dados) : {}),
   };
 }
 
@@ -111,7 +116,53 @@ export class Repositorio {
     return linhas.length > 0;
   }
 
-  async salvarPosicao(id: string, zona: string, x: number, y: number): Promise<void> {
-    await this.banco.consultar('UPDATE personagens SET zona = ?, x = ?, y = ? WHERE id = ?', [zona, x, y, id]);
+  async listarAnuncios(): Promise<AnuncioSalvo[]> {
+    const linhas = await this.banco.consultar<any>('SELECT * FROM leilao');
+    return linhas.map((l) => ({
+      id: l.id, vendedorId: l.vendedor_id, vendedor: l.vendedor, item: JSON.parse(l.item), preco: Number(l.preco), expira: Number(l.expira),
+    }));
+  }
+
+  async correioDe(personagemId: string): Promise<Carta[]> {
+    const linhas = await this.banco.consultar<any>('SELECT * FROM correio WHERE personagem_id = ?', [personagemId]);
+    return linhas.map((l) => ({
+      id: l.id, personagemId, ouro: Number(l.ouro), item: l.item ? JSON.parse(l.item) : null, motivo: l.motivo,
+    }));
+  }
+
+  /**
+   * Grava personagens e movimentos do leilão numa transação só. Se o servidor cair,
+   * o banco fica inteiro num instante anterior: nenhum item é duplicado ou perdido pela metade.
+   */
+  async gravar(progressos: { id: string; p: Progresso }[], lancamentos: Lancamento[]): Promise<void> {
+    const comandos: Comando[] = progressos.map(({ id, p }) => [
+      `UPDATE personagens SET zona = ?, x = ?, y = ?, vida = ?, ouro = ?, nivel = ?, xp = ?, forca = ?, destreza = ?,
+         inteligencia = ?, vitalidade = ?, pontos_atributo = ?, pontos_habilidade = ?, dados = ? WHERE id = ?`,
+      [p.zona, p.x, p.y, p.vida, p.ouro, p.nivel, p.xp, p.atributos.forca, p.atributos.destreza, p.atributos.inteligencia,
+        p.atributos.vitalidade, p.pontosAtributo, p.pontosHabilidade, p.dados, id],
+    ]);
+    // ON CONFLICT: se a conexão cair logo após o COMMIT, repetir o lote não pode falhar.
+    for (const l of lancamentos) {
+      switch (l.t) {
+        case 'anunciar': {
+          const a = l.anuncio;
+          comandos.push(['INSERT INTO leilao (id, vendedor_id, vendedor, item, preco, expira) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING',
+            [a.id, a.vendedorId, a.vendedor, JSON.stringify(a.item), a.preco, a.expira]]);
+          break;
+        }
+        case 'remover':
+          comandos.push(['DELETE FROM leilao WHERE id = ?', [l.id]]);
+          break;
+        case 'carta': {
+          const c = l.carta;
+          comandos.push(['INSERT INTO correio (id, personagem_id, ouro, item, motivo) VALUES (?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING',
+            [c.id, c.personagemId, c.ouro, c.item && JSON.stringify(c.item), c.motivo]]);
+          break;
+        }
+        case 'lida':
+          comandos.push(['DELETE FROM correio WHERE id = ?', [l.id]]);
+      }
+    }
+    await this.banco.transacao(comandos);
   }
 }

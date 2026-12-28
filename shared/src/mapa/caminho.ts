@@ -1,4 +1,4 @@
-import { bloqueado, type Zona } from './zonas';
+import { barraTiro, bloqueado, type Zona } from './zonas';
 
 export interface Ponto {
   x: number;
@@ -17,11 +17,21 @@ export function posicaoLivre(zona: Zona, x: number, y: number): boolean {
 }
 
 /** Há linha reta livre entre os dois pontos? */
-function linhaLivre(zona: Zona, a: Ponto, b: Ponto): boolean {
+export function linhaLivre(zona: Zona, a: Ponto, b: Ponto): boolean {
   const passos = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.1);
   for (let k = 1; k <= passos; k++) {
     const f = k / passos;
     if (!posicaoLivre(zona, a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f)) return false;
+  }
+  return true;
+}
+
+/** Um tiro chega de `a` até `b` sem bater em obstáculo? */
+export function tiroLivre(zona: Zona, a: Ponto, b: Ponto): boolean {
+  const passos = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.2);
+  for (let k = 1; k <= passos; k++) {
+    const f = k / passos;
+    if (barraTiro(zona, Math.round(a.x + (b.x - a.x) * f), Math.round(a.y + (b.y - a.y) * f))) return false;
   }
   return true;
 }

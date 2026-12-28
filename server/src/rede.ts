@@ -65,14 +65,20 @@ export function criarRede(servidor: Server, { auth, repo, mundo, origensPermitid
       }
       await naFila(contaId, async () => {
         await mundo.desconectarConta(contaId);
+        if (mundo.temPendencia(personagemId)) {
+          // O banco falhou ao gravar a sessão anterior: entrar agora carregaria dados velhos.
+          conexao.enviar({ t: 'erro', codigo: 'invalido', msg: 'Ainda salvando seu progresso. Tente de novo em instantes.' });
+          return ws.close();
+        }
         const personagem = await repo.buscarPersonagem(personagemId, contaId);
         if (!personagem) {
           conexao.enviar({ t: 'erro', codigo: 'invalido', msg: 'Personagem não encontrado' });
           return ws.close();
         }
+        const correio = await repo.correioDe(personagemId);
         if (ws.readyState !== ws.OPEN) return;
         clearTimeout(prazo);
-        jogador = mundo.entrar(contaId, personagem, conexao);
+        jogador = mundo.entrar(contaId, personagem, conexao, correio);
       });
     }
 
@@ -90,8 +96,7 @@ export function criarRede(servidor: Server, { auth, repo, mundo, origensPermitid
       } else if (m.t === 'ping') {
         conexao.enviar({ t: 'pong', c: m.c, tempo: Date.now() });
       } else if (jogador) {
-        if (m.t === 'mover') mundo.mover(jogador, m.x, m.y);
-        else mundo.parar(jogador);
+        mundo.comando(jogador, m);
       }
     });
 

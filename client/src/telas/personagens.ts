@@ -1,6 +1,7 @@
-import { CLASSES, LISTA_CLASSES, type Classe, type IdClasse, type Personagem } from '@jogo/shared';
+import { CLASSES, FORMAS, LISTA_CLASSES, type Classe, type IdClasse, type Personagem } from '@jogo/shared';
 import { api, ErroApi, sessao } from '../api';
 import { app, el } from '../dom';
+import { detalhesHabilidade } from '../jogo/textos';
 import { telaConta } from './conta';
 import { telaJogo } from './jogo';
 
@@ -18,12 +19,7 @@ function ficha(c: Classe): HTMLElement {
       el('li', {},
         el('b', {}, `${i + 1}. ${h.nome}`),
         ` ${h.descricao} `,
-        el('small', {}, [
-          h.custo ? `custo ${h.custo}` : 'sem custo',
-          h.recarga ? `recarga ${h.recarga}s` : 'sem recarga',
-          h.dano ? `dano ${Math.round(h.dano * 100)}% ${h.tipo}` : '',
-          ...h.efeitos.map((e) => `${e.status} ${e.duracao}s`),
-        ].filter(Boolean).join(' · ')),
+        el('small', {}, detalhesHabilidade(h, FORMAS[c.id][i]!)),
       ),
     )),
   );

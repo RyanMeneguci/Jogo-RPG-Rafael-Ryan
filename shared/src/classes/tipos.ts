@@ -8,7 +8,8 @@ export type TipoDano = 'fisico' | 'fogo' | 'gelo' | 'raio' | 'veneno' | 'sagrado
 
 export type Status =
   | 'veneno' | 'congelamento' | 'atordoamento' | 'sangramento' | 'queimadura'
-  | 'lentidao' | 'fortalecido' | 'protegido' | 'regeneracao' | 'enfraquecido' | 'furtivo';
+  | 'lentidao' | 'fortalecido' | 'protegido' | 'regeneracao' | 'enfraquecido' | 'furtivo'
+  | 'agonia' | 'imbuido' | 'invulneravel' | 'urso' | 'lobo';
 
 export interface Recurso {
   nome: string;

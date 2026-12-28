@@ -1,6 +1,8 @@
 import type { Classe, Habilidade, IdClasse, Recurso, Status, TipoDano } from './tipos';
 
 export * from './tipos';
+export * from './formas';
+export * from './passivas';
 
 // Atalhos para manter a tabela de classes legível.
 const h = (
@@ -46,8 +48,8 @@ export const CLASSES: Record<IdClasse, Classe> = {
     recurso: rec('Espírito', '#69c46a', 60, 4, 4, 0, 6, 'Flui com o tempo e volta em abates.'),
     habilidades: [
       h('Espinhos', 'Raízes perfuram e prendem.', 20, 2, 1.3, 'fisico', ['lentidao', 3]),
-      h('Forma de Urso', 'Vira urso: mais defesa.', 30, 15, 0, 'nenhum', ['protegido', 12]),
-      h('Forma de Lobo', 'Vira lobo: ataques rápidos.', 30, 15, 0, 'nenhum', ['fortalecido', 12]),
+      h('Forma de Urso', 'Vira urso: mais defesa.', 30, 15, 0, 'nenhum', ['urso', 12]),
+      h('Forma de Lobo', 'Vira lobo: ataques rápidos.', 30, 15, 0, 'nenhum', ['lobo', 12]),
       h('Chamar Matilha', 'Invoca dois lobos.', 40, 25, 0.6, 'fisico'),
       h('Ciclone', 'Vendaval que arrasta inimigos.', 35, 8, 1.6, 'raio', ['lentidao', 2]),
       h('Seiva Viva', 'Cura a si e aos aliados.', 30, 12, 0, 'nenhum', ['regeneracao', 8]),
@@ -63,7 +65,7 @@ export const CLASSES: Record<IdClasse, Classe> = {
     habilidades: [
       h('Lança de Osso', 'Projétil que atravessa inimigos.', 20, 0, 1.7, 'fisico'),
       h('Erguer Esqueletos', 'Invoca servos esqueléticos.', 30, 10, 0.5, 'fisico'),
-      h('Nuvem Pestilenta', 'Área venenosa persistente.', 25, 6, 0.9, 'veneno', ['veneno', 8]),
+      h('Nuvem Pestilenta', 'Área venenosa persistente.', 25, 6, 0.5, 'veneno', ['veneno', 8]),
       h('Explosão de Cadáver', 'Detona um corpo próximo.', 15, 2, 2.2, 'sombra'),
       h('Sifão de Sangue', 'Drena vida do alvo.', 10, 4, 1.1, 'sombra', ['regeneracao', 4]),
       h('Golem de Ossos', 'Invoca um guardião resistente.', 60, 45, 1.2, 'fisico', ['atordoamento', 1]),
@@ -82,7 +84,7 @@ export const CLASSES: Record<IdClasse, Classe> = {
       h('Sumir', 'Fica furtivo.', 30, 18, 0, 'nenhum', ['furtivo', 6]),
       h('Armadilha de Estacas', 'Fere e prende quem pisar.', 30, 6, 1.5, 'fisico', ['lentidao', 4]),
       h('Leque de Lâminas', 'Lâminas em cone.', 35, 4, 1.2, 'fisico', ['sangramento', 4]),
-      h('Lâmina Envenenada', 'Envenena os próximos golpes.', 20, 12, 0.5, 'veneno', ['veneno', 6]),
+      h('Lâmina Envenenada', 'Envenena os próximos golpes.', 20, 12, 0, 'nenhum', ['imbuido', 8]),
     ],
     passivas: ramos(['Assassino', 'Crítico e furtividade'], ['Sabotador', 'Armadilhas'], ['Acrobata', 'Esquiva e velocidade']),
     armas: ['adaga', 'espada curta', 'besta leve'], armadura: 'couro',
@@ -127,10 +129,10 @@ export const CLASSES: Record<IdClasse, Classe> = {
     habilidades: [
       h('Julgamento', 'Martelada sagrada.', 15, 0, 1.4, 'sagrado'),
       h('Aura de Proteção', 'Defesa para o grupo.', 25, 20, 0, 'nenhum', ['protegido', 15]),
-      h('Luz Restauradora', 'Cura um aliado ou a si.', 30, 6, 0, 'nenhum', ['regeneracao', 4]),
+      h('Luz Restauradora', 'Cura a si e aos aliados.', 30, 6, 0, 'nenhum', ['regeneracao', 4]),
       h('Escudo Vingador', 'Arremessa o escudo.', 20, 7, 1.3, 'sagrado', ['atordoamento', 1]),
-      h('Consagração', 'Chão sagrado que queima inimigos.', 35, 12, 0.8, 'sagrado', ['queimadura', 6]),
-      h('Bastião Divino', 'Proteção máxima por instantes.', 60, 60, 0, 'nenhum', ['protegido', 6]),
+      h('Consagração', 'Chão sagrado que queima inimigos.', 35, 12, 0.5, 'sagrado', ['queimadura', 6]),
+      h('Bastião Divino', 'Proteção máxima por instantes.', 60, 60, 0, 'nenhum', ['invulneravel', 6]),
     ],
     passivas: ramos(['Guardião', 'Bloqueio e vida'], ['Clérigo', 'Cura e suporte'], ['Inquisidor', 'Dano sagrado']),
     armas: ['espada', 'maça', 'escudo'], armadura: 'placas',
@@ -145,7 +147,7 @@ export const CLASSES: Record<IdClasse, Classe> = {
       h('Maldição da Fraqueza', 'Inimigos causam menos dano.', 20, 10, 0, 'nenhum', ['enfraquecido', 10]),
       h('Drenar Vida', 'Feixe que cura o bruxo.', 25, 5, 1.2, 'sombra', ['regeneracao', 3]),
       h('Invocar Diabrete', 'Demônio menor atirador.', 35, 20, 0.7, 'fogo'),
-      h('Agonia', 'Dano crescente ao longo do tempo.', 20, 3, 0.5, 'sombra', ['veneno', 10]),
+      h('Agonia', 'Dano crescente ao longo do tempo.', 20, 3, 0.5, 'sombra', ['agonia', 10]),
       h('Portal Infernal', 'Chuva de fogo demoníaco.', 65, 40, 3.2, 'fogo', ['queimadura', 4]),
     ],
     passivas: ramos(['Aflição', 'Maldições'], ['Parasita', 'Drenagem'], ['Demonologia', 'Demônios']),

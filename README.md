@@ -1,6 +1,6 @@
 # Vigília das Cinzas
 
-ARPG online de navegador, isométrico, com servidor autoritativo. Estado atual: **Fase 1 (Fundação)**.
+ARPG online de navegador, isométrico, com servidor autoritativo. Estado atual: **as 5 fases do plano estão prontas**.
 
 ## Como executar
 
@@ -50,21 +50,53 @@ npm run typecheck
 
 | Pasta | Conteúdo |
 |---|---|
-| `shared/` | Protocolo, fórmulas, 11 classes, mapa, pathfinding, validações |
+| `shared/` | Protocolo, fórmulas, 11 classes, passivas, combate, criaturas, itens, missões, mapas, masmorras, pathfinding, validações |
 | `server/` | API HTTP, WebSocket, mundo autoritativo, banco |
-| `client/` | Telas, render isométrico em Canvas 2D, HUD |
+| `client/` | Telas, render isométrico em Canvas 2D, HUD, janelas, chat |
 | `docs/` | [Arquitetura, plano e suposições](docs/ARQUITETURA.md) |
 
 ## Controles
 
-Clique para mover. Segure o botão esquerdo para continuar andando.
+| Ação | Como |
+|---|---|
+| Andar | Clique no chão, ou segure o botão esquerdo |
+| Atacar | Clique em um inimigo: o personagem vai até ele e continua atacando |
+| Habilidades | Teclas `1` a `6`, na direção do cursor (ou clique no atalho) |
+| Poção | `Q`: recupera 40% da vida, recarga de 15 s |
+| Pegar item ou falar com NPC | Clique nele, ou `E` para o mais próximo |
+| Inventário, personagem, passivas, missões | `I`, `C`, `K`, `J` |
+| Voltar à cidade | `R`, fora de combate, a cada 30 s |
+| Chat | `Enter` para escrever; escolha Global, Grupo ou Sussurro |
+| Grupo, troca, sussurro | Clique em outro jogador |
+| Descartar item | Botão direito duas vezes no item |
+| Fechar janelas | `Esc` |
+| Trocar de zona | Ande até um portal roxo |
 
-## O que a Fase 1 entrega
+Passe o cursor sobre um atalho para ver custo, recarga, dano e efeitos.
 
-- Cadastro e login com bcrypt, sessão revogável e limite de tentativas.
-- Criação e exclusão de personagens com as 11 classes (atributos, recurso, 6 habilidades, ramos de passivas, equipamentos permitidos).
-- Cidade isométrica com colisão, minimapa e HUD.
-- Movimento calculado no servidor e sincronizado entre jogadores.
-- Posição salva ao sair e a cada 10 segundos.
+## O que já funciona
 
-Ainda não funcionam: habilidades, inimigos, itens, chat e NPCs (fases 2 a 5).
+**Fase 1:** contas, 11 classes, cidade isométrica, movimento sincronizado, progresso salvo.
+
+**Fase 2:**
+- As 66 habilidades, com custo, recarga, efeitos e invocações, calculadas no servidor.
+- Dano com crítico, esquiva, bloqueio e resistências por tipo.
+- Campos de Cinza, com 12 bandos de quatro tipos de inimigo, que perseguem, atacam e renascem.
+- Morte: perde 10% do ouro e renasce em Brasalva com a vida cheia. A cidade é zona segura.
+- Números de dano, barras de vida, efeitos, recargas e registro de combate.
+
+**Fase 3:**
+- Níveis 1 a 100, com 5 pontos de atributo e 1 de passiva por nível. Três ramos de passivas por classe.
+- Itens Comuns, Mágicos, Raros, Lendários (com poder próprio) e de Conjunto, em 10 espaços de equipamento.
+- Inventário de 40 espaços, com comparação entre a peça nova e a equipada.
+
+**Fase 4:**
+- Chat global, de grupo e sussurro. Grupos de até 4, com experiência e ouro divididos.
+- Troca direta entre jogadores, com dupla confirmação, e leilão que paga mesmo com o vendedor fora do jogo.
+- NPCs em Brasalva: Odila (loja), Bento (reparo e melhoria), Irmã Clara (cura e redistribuição de pontos), Capitão Amaro (missões), Tito (leilão) e Vésper (masmorras).
+
+**Fase 5:**
+- Zonas Brejo Fundo (níveis 6 a 13) e Geleira Alta (14 a 24), ligadas por portais.
+- Masmorras sorteadas a cada descida, com sala de desafio e chefe, até 3 níveis acima do seu.
+- Três chefes com golpes anunciados no chão, anéis de projéteis e capangas.
+- Desgaste, reparo, melhoria, taxas do leilão e redistribuição tiram ouro de circulação.

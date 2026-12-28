@@ -84,21 +84,20 @@ describe('servidor', () => {
     await ca.esperar('bemvindo');
     const cb = await conectar(b.token, b.personagem.id);
     const boasVindas = await cb.esperar('bemvindo');
-    expect(boasVindas.jogadores.map((j) => j.nome)).toContain('Dora');
-    await ca.esperar('entrou', (m) => m.jogador.nome === 'Enzo');
+    expect(boasVindas.entidades.map((j) => j.nome)).toContain('Dora');
+    await ca.esperar('estado', (m) => !!m.novas?.some((n) => n.nome === 'Enzo'));
 
     const inicio = a.personagem;
     const t0 = Date.now();
     ca.enviar({ t: 'mover', x: inicio.x + 3, y: inicio.y });
-    const estado = await cb.esperar('estado', (m) =>
-      m.jogadores.some(([id, x]) => id === a.personagem.id && x > inicio.x + 2.9),
+    await cb.esperar('estado', (m) =>
+      !!m.e?.some(([id, x]) => id === a.personagem.id && x >= inicio.x + 3),
     );
     // 3 tiles a ~4,3 tiles/s não podem levar menos de ~0,6 s
     expect(Date.now() - t0).toBeGreaterThan(550);
-    expect(estado.jogadores).toHaveLength(2);
 
     ca.ws.close();
-    await cb.esperar('saiu', (m) => m.id === a.personagem.id);
+    await cb.esperar('estado', (m) => !!m.saiu?.includes(a.personagem.id));
     const salvo = await api('GET', 'personagens', undefined, a.token);
     expect(salvo.dados.personagens[0].x).toBeCloseTo(inicio.x + 3, 1);
     cb.ws.close();

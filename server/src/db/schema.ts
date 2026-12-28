@@ -1,4 +1,4 @@
-import type { Banco } from './banco';
+import type { Banco, Comando } from './banco';
 
 /** Cada item é uma migração (lista de comandos). Nunca edite uma já publicada: acrescente outra. */
 const MIGRACOES: string[][] = [
@@ -37,13 +37,38 @@ const MIGRACOES: string[][] = [
     )`,
     'CREATE INDEX personagens_conta ON personagens (conta_id)',
   ],
+  // Fase 2: vida atual (NULL = cheia)
+  ['ALTER TABLE personagens ADD COLUMN vida INTEGER'],
+  // Fases 3 e 4: inventário, equipamento, passivas e missões num JSON por personagem; leilão e correio
+  [
+    'ALTER TABLE personagens ADD COLUMN dados TEXT',
+    `CREATE TABLE leilao (
+      id TEXT PRIMARY KEY,
+      vendedor_id TEXT NOT NULL,
+      vendedor TEXT NOT NULL,
+      item TEXT NOT NULL,
+      preco BIGINT NOT NULL,
+      expira BIGINT NOT NULL
+    )`,
+    `CREATE TABLE correio (
+      id TEXT PRIMARY KEY,
+      personagem_id TEXT NOT NULL,
+      ouro BIGINT NOT NULL,
+      item TEXT,
+      motivo TEXT NOT NULL
+    )`,
+    'CREATE INDEX correio_personagem ON correio (personagem_id)',
+  ],
 ];
 
-export async function migrar(banco: Banco): Promise<void> {
+/** Cada migração entra inteira ou não entra. `ate` só é usado em testes. */
+export async function migrar(banco: Banco, ate = MIGRACOES.length): Promise<void> {
   await banco.consultar('CREATE TABLE IF NOT EXISTS migracoes (versao INTEGER PRIMARY KEY)');
   const feitas = await banco.consultar('SELECT versao FROM migracoes');
-  for (let v = feitas.length; v < MIGRACOES.length; v++) {
-    for (const comando of MIGRACOES[v]!) await banco.consultar(comando);
-    await banco.consultar('INSERT INTO migracoes (versao) VALUES (?)', [v + 1]);
+  for (let v = feitas.length; v < ate; v++) {
+    await banco.transacao([
+      ...MIGRACOES[v]!.map((sql): Comando => [sql, []]),
+      ['INSERT INTO migracoes (versao) VALUES (?)', [v + 1]],
+    ]);
   }
 }

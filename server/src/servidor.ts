@@ -20,7 +20,8 @@ export async function criarServidor({ banco, pastaCliente, origensPermitidas = [
   await migrar(banco);
   const repo = new Repositorio(banco);
   const auth = new Autenticacao(repo);
-  const mundo = new Mundo((id, zona, x, y) => repo.salvarPosicao(id, zona, x, y));
+  const mundo = new Mundo((progressos, lancamentos) => repo.gravar(progressos, lancamentos));
+  for (const a of await repo.listarAnuncios()) mundo.leilao.anuncios.set(a.id, a);
   const http = createServer(criarTratadorHttp({ auth, repo, mundo, pastaCliente, confiarProxy }));
   const wss = criarRede(http, { auth, repo, mundo, origensPermitidas });
 
@@ -31,12 +32,12 @@ export async function criarServidor({ banco, pastaCliente, origensPermitidas = [
     mundo.tick(Math.min((agora - anterior) / 1000, 0.25));
     anterior = agora;
   }, 1000 / TICKS_POR_SEGUNDO);
-  const autosave = setInterval(() => void mundo.salvarTodos(), 10_000);
+  const autosave = setInterval(() => void mundo.gravar(), 10_000);
 
   async function encerrar() {
     clearInterval(tick);
     clearInterval(autosave);
-    await mundo.salvarTodos();
+    await mundo.gravar();
     for (const c of wss.clients) c.terminate();
     wss.close();
     await new Promise((ok) => http.close(ok));
