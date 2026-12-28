@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "servidor", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:server"], "port": 3000 },
+    { "name": "cliente", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:client"], "port": 5173 }
+  ]
+}
